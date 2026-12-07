@@ -1,0 +1,14 @@
+{
+  "name": "campus-space",
+  "version": "1.0.0",
+  "description": "Campus Space — Web-based classroom availability checking and booking management system",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/app.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

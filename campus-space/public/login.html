@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Campus Space</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CS</div>
+        <div>
+          <h1>Campus Space</h1>
+          <p class="subtitle">HOD &amp; Administrator Sign In</p>
+        </div>
+      </div>
+
+      <div class="auth-controls">
+        <a href="/" class="btn btn-secondary btn-sm">Back to Room Availability</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container hod-login-wrap">
+    <section class="hod-login-card">
+      <div class="hod-login-header">
+        <h2>Sign In to Campus Space</h2>
+        <p class="muted">
+          Students and faculty do not need to log in to check room availability or submit booking requests.
+        </p>
+      </div>
+
+      <div class="login-role-tabs" role="tablist" aria-label="Select Login Role">
+        <button type="button" class="chip-btn active" role="tab" aria-selected="true" data-login-role="hod">
+          HOD (Department Head)
+        </button>
+        <button type="button" class="chip-btn" role="tab" aria-selected="false" data-login-role="admin">
+          Campus Admin
+        </button>
+      </div>
+
+      <div id="hodDeptSection">
+        <div id="loginDeptQuickGrid" class="dept-quick-grid" role="group" aria-label="Select Department"></div>
+      </div>
+
+      <form id="separateLoginForm" class="stack-form">
+        <label id="loginDeptSelectWrap">Department *
+          <select id="loginDeptSelect" required></select>
+        </label>
+
+        <label>Password *
+          <div class="password-input-wrap">
+            <input
+              type="password"
+              id="loginPasswordInput"
+              placeholder="Enter your role password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" id="togglePwdBtn" class="btn btn-secondary btn-sm">Show</button>
+          </div>
+        </label>
+
+        <div id="separateLoginError" class="conflict-box red hidden" role="alert"></div>
+
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">
+          Sign In as HOD
+        </button>
+      </form>
+
+      <div class="auth-hint" id="hodHintBox" style="margin-top: 16px;">
+        <strong>Department HOD Passwords (click to fill):</strong>
+        <ul class="hod-cred-list">
+          <li><code>CSE</code>: <code>HodCse@2026</code> <button type="button" class="cred-fill-btn" data-fill-dept="CSE" data-fill-pwd="HodCse@2026">Use</button></li>
+          <li><code>ISE</code>: <code>HodIse@2026</code> <button type="button" class="cred-fill-btn" data-fill-dept="ISE" data-fill-pwd="HodIse@2026">Use</button></li>
+          <li><code>ECE</code>: <code>HodEce@2026</code> <button type="button" class="cred-fill-btn" data-fill-dept="ECE" data-fill-pwd="HodEce@2026">Use</button></li>
+          <li><code>ME</code>: <code>HodMe@2026</code> <button type="button" class="cred-fill-btn" data-fill-dept="ME" data-fill-pwd="HodMe@2026">Use</button></li>
+          <li><code>CIVIL</code>: <code>HodCivil@2026</code> <button type="button" class="cred-fill-btn" data-fill-dept="CIVIL" data-fill-pwd="HodCivil@2026">Use</button></li>
+          <li><code>MBA</code>: <code>HodMba@2026</code> <button type="button" class="cred-fill-btn" data-fill-dept="MBA" data-fill-pwd="HodMba@2026">Use</button></li>
+        </ul>
+      </div>
+
+      <div class="auth-hint hidden" id="adminHintBox" style="margin-top: 16px;">
+        <strong>Campus Admin Password:</strong> <code>Admin@Campus2026</code>
+        <button type="button" class="cred-fill-btn" data-fill-admin="Admin@Campus2026">Use</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOD Portal Login — Campus Space</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CS</div>
+        <div>
+          <h1>Campus Space</h1>
+          <p class="subtitle">Head of Department (HOD) Portal Login</p>
+        </div>
+      </div>
+
+      <div class="auth-controls">
+        <a href="/" class="btn btn-secondary btn-sm">Back to Room Availability</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container hod-login-wrap">
+    <section class="hod-login-card">
+      <div class="hod-login-header">
+        <h2>Department HOD Sign In</h2>
+        <p class="muted">
+          Select your department and enter your department HOD password to review room booking requests and manage your department's timetable.
+        </p>
+      </div>
+
+      <div id="deptQuickGrid" class="dept-quick-grid" role="group" aria-label="Select Department"></div>
+
+      <form id="hodLoginForm" class="stack-form">
+        <label>Selected Department *
+          <select id="hodDeptSelect" required></select>
+        </label>
+
+        <label>Department HOD Password *
+          <div class="password-input-wrap">
+            <input
+              type="password"
+              id="hodPasswordInput"
+              placeholder="Enter department HOD password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" id="toggleHodPwdBtn" class="btn btn-secondary btn-sm">Show</button>
+          </div>
+        </label>
+
+        <div id="hodLoginError" class="conflict-box red hidden" role="alert"></div>
+
+        <button type="submit" class="btn btn-primary" id="hodSubmitBtn">
+          Sign In as HOD
+        </button>
+      </form>
+
+      <div class="auth-hint" style="margin-top: 16px;">
+        <strong>Department HOD Passwords (click to fill):</strong>
+        <ul class="hod-cred-list">
+          <li><code>CSE</code>: <code>HodCse@2026</code> <button type="button" class="cred-fill-btn" data-fill-dept="CSE" data-fill-pwd="HodCse@2026">Use</button></li>
+          <li><code>ISE</code>: <code>HodIse@2026</code> <button type="button" class="cred-fill-btn" data-fill-dept="ISE" data-fill-pwd="HodIse@2026">Use</button></li>
+          <li><code>ECE</code>: <code>HodEce@2026</code> <button type="button" class="cred-fill-btn" data-fill-dept="ECE" data-fill-pwd="HodEce@2026">Use</button></li>
+          <li><code>ME</code>: <code>HodMe@2026</code> <button type="button" class="cred-fill-btn" data-fill-dept="ME" data-fill-pwd="HodMe@2026">Use</button></li>
+          <li><code>CIVIL</code>: <code>HodCivil@2026</code> <button type="button" class="cred-fill-btn" data-fill-dept="CIVIL" data-fill-pwd="HodCivil@2026">Use</button></li>
+          <li><code>MBA</code>: <code>HodMba@2026</code> <button type="button" class="cred-fill-btn" data-fill-dept="MBA" data-fill-pwd="HodMba@2026">Use</button></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/hod-login.js"></script>
+</body>
+</html>

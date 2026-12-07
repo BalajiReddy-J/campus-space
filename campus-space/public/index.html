@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Space — Classroom Availability & Booking System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CS</div>
+        <div>
+          <h1>Campus Space</h1>
+          <p class="subtitle">Centralized Classroom Availability &amp; Scheduling</p>
+        </div>
+      </div>
+
+      <div class="auth-controls" id="authControls">
+        <span class="auth-badge hidden" id="authBadge"></span>
+        <a href="/hod-login" id="hodLoginLink" class="btn btn-secondary btn-sm">
+          HOD Portal
+        </a>
+        <a href="/login" id="loginPageLink" class="btn btn-primary btn-sm">
+          Login
+        </a>
+        <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm hidden">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav">
+    <div class="container nav-tabs" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="availability">
+        Room Availability
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="timetables">
+        Department Timetables
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="bookings">
+        Booking Requests
+      </button>
+      <button class="tab-btn admin-only hidden" role="tab" aria-selected="false" data-tab="admin" id="adminTabBtn">
+        <span id="adminTabLabel">Admin Panel</span> <span class="badge-count" id="pendingBadge">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- TAB 1: ROOM AVAILABILITY -->
+    <section id="tab-availability" class="tab-panel active">
+      <div class="legend-bar">
+        <div class="legend-items">
+          <span class="legend-item"><span class="dot dot-green"></span> Green — Available</span>
+          <span class="legend-item"><span class="dot dot-red"></span> Red — Occupied (Timetable / Approved)</span>
+          <span class="legend-item"><span class="dot dot-yellow"></span> Yellow — Pending Request</span>
+        </div>
+        <span class="day-pill" id="selectedDayLabel">Checking schedule...</span>
+      </div>
+
+      <div class="kpi-grid">
+        <button type="button" class="kpi-card kpi-all active" data-status-filter="">
+          <span class="kpi-label">Total Rooms</span>
+          <span class="kpi-value" id="kpiTotal">0</span>
+        </button>
+        <button type="button" class="kpi-card kpi-green" data-status-filter="green">
+          <span class="kpi-label">Available (Green)</span>
+          <span class="kpi-value" id="kpiGreen">0</span>
+        </button>
+        <button type="button" class="kpi-card kpi-red" data-status-filter="red">
+          <span class="kpi-label">Occupied (Red)</span>
+          <span class="kpi-value" id="kpiRed">0</span>
+        </button>
+        <button type="button" class="kpi-card kpi-yellow" data-status-filter="yellow">
+          <span class="kpi-label">Pending (Yellow)</span>
+          <span class="kpi-value" id="kpiYellow">0</span>
+        </button>
+      </div>
+
+      <div class="quick-bar">
+        <div class="quick-group" aria-label="Quick Date Presets">
+          <span class="quick-label">Date:</span>
+          <button type="button" class="chip-btn active" data-date-offset="0">Today</button>
+          <button type="button" class="chip-btn" data-date-offset="1">Tomorrow</button>
+          <button type="button" class="chip-btn" data-date-next="monday">Next Mon</button>
+        </div>
+        <div class="quick-group" aria-label="Quick Period Presets">
+          <span class="quick-label">Period:</span>
+          <button type="button" class="chip-btn" data-slot="08:30-09:25">P1 08:30</button>
+          <button type="button" class="chip-btn" data-slot="09:25-10:20">P2 09:25</button>
+          <button type="button" class="chip-btn active" data-slot="10:40-11:35">P3 10:40</button>
+          <button type="button" class="chip-btn" data-slot="11:35-12:30">P4 11:35</button>
+          <button type="button" class="chip-btn" data-slot="13:25-14:20">P5 13:25</button>
+          <button type="button" class="chip-btn" data-slot="14:20-15:15">P6 14:20</button>
+          <button type="button" class="chip-btn" data-slot="15:15-16:05">P7 15:15</button>
+        </div>
+      </div>
+
+      <form id="availabilityFilterForm" class="filter-panel">
+        <div class="filter-field">
+          <label for="filterDate">Date</label>
+          <input type="date" id="filterDate" required />
+        </div>
+        <div class="filter-field">
+          <label for="filterStart">Start Time</label>
+          <input type="time" id="filterStart" value="10:40" required />
+        </div>
+        <div class="filter-field">
+          <label for="filterEnd">End Time</label>
+          <input type="time" id="filterEnd" value="11:35" required />
+        </div>
+        <div class="filter-field">
+          <label for="filterDept">Department</label>
+          <select id="filterDept">
+            <option value="">All Departments</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filterBuilding">Building</label>
+          <select id="filterBuilding">
+            <option value="">All Buildings</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filterCapacity">Min Capacity</label>
+          <input type="number" id="filterCapacity" min="0" placeholder="e.g. 40" />
+        </div>
+        <div class="filter-field filter-search">
+          <label for="filterSearch">Live Search Room / Amenity</label>
+          <input type="search" id="filterSearch" placeholder="Type B205, Projector, Lab, AC..." />
+        </div>
+        <div class="filter-actions">
+          <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Reset</button>
+          <button type="submit" class="btn btn-primary">Refresh</button>
+        </div>
+      </form>
+
+      <div class="amenity-chips-bar" id="amenityChipsBar" aria-label="Quick Amenity Filters">
+        <span class="quick-label">Quick Filter:</span>
+        <button type="button" class="chip-btn active" data-quick-query="">All Rooms</button>
+        <button type="button" class="chip-btn" data-quick-query="Lab">Labs</button>
+        <button type="button" class="chip-btn" data-quick-query="Lecture Hall">Lecture Halls</button>
+        <button type="button" class="chip-btn" data-quick-query="Projector">Projector</button>
+        <button type="button" class="chip-btn" data-quick-query="Smart Board">Smart Board</button>
+        <button type="button" class="chip-btn" data-quick-query="AC">AC</button>
+        <button type="button" class="chip-btn" data-quick-cap="60">60+ Seats</button>
+      </div>
+
+      <div id="roomsGrid" class="rooms-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- TAB 2: DEPARTMENT TIMETABLES -->
+    <section id="tab-timetables" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Department-Wise Timetables</h2>
+          <p class="muted">Centralized weekly academic schedules used for automatic conflict detection.</p>
+        </div>
+        <div class="inline-filters">
+          <div class="view-toggle" role="group" aria-label="Timetable View Mode">
+            <button type="button" class="chip-btn active" id="ttGridBtn" data-tt-view="grid">Weekly Grid</button>
+            <button type="button" class="chip-btn" id="ttListBtn" data-tt-view="list">List View</button>
+          </div>
+          <select id="ttFilterDept" aria-label="Filter by Department">
+            <option value="">All Departments</option>
+          </select>
+          <select id="ttFilterDay" aria-label="Filter by Day">
+            <option value="">All Days</option>
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="timetableGridWrap" class="tt-grid-wrap"></div>
+
+      <div id="timetableListWrap" class="table-wrap hidden">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>Time</th>
+              <th>Room</th>
+              <th>Department</th>
+              <th>Subject</th>
+              <th>Faculty</th>
+              <th>Semester</th>
+            </tr>
+          </thead>
+          <tbody id="timetableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: BOOKING REQUESTS -->
+    <section id="tab-bookings" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Room Booking Requests</h2>
+          <p class="muted">Track submitted booking requests, approval status, and administrator remarks.</p>
+        </div>
+        <div class="inline-filters">
+          <select id="bookingStatusFilter" aria-label="Filter by Status">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Room</th>
+              <th>Event / Purpose</th>
+              <th>Requester</th>
+              <th>Status</th>
+              <th>Admin Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="bookingsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: ADMIN PANEL -->
+    <section id="tab-admin" class="tab-panel">
+      <div class="admin-grid">
+        <div class="admin-card admin-card-wide">
+          <div class="admin-card-header">
+            <h2>Pending Booking Requests</h2>
+            <span class="muted">Review requests against live classroom schedules</span>
+          </div>
+          <div id="adminPendingList" class="pending-list"></div>
+        </div>
+
+        <div class="admin-card" id="adminClassroomsCard">
+          <div class="admin-card-header">
+            <h3>Add Classroom</h3>
+          </div>
+          <form id="addClassroomForm" class="stack-form">
+            <div class="form-row-2">
+              <label>Room Number *<input type="text" name="room_number" placeholder="CS-305" required /></label>
+              <label>Room Name *<input type="text" name="name" placeholder="Systems Lab" required /></label>
+            </div>
+            <div class="form-row-2">
+              <label>Building *<input type="text" name="building" placeholder="Academic Block A" required /></label>
+              <label>Floor *<input type="text" name="floor" placeholder="3rd Floor" required /></label>
+            </div>
+            <div class="form-row-3">
+              <label>Department *
+                <select name="department_code" id="adminRoomDept" required></select>
+              </label>
+              <label>Capacity *<input type="number" name="capacity" min="1" value="50" required /></label>
+              <label>Room Type *
+                <select name="room_type" required>
+                  <option>Lecture Hall</option>
+                  <option>Lab</option>
+                  <option>Seminar Hall</option>
+                  <option>Smart Classroom</option>
+                </select>
+              </label>
+            </div>
+            <label>Amenities (comma-separated)
+              <input type="text" name="amenities" placeholder="Projector, AC, Smart Board" />
+            </label>
+            <button type="submit" class="btn btn-primary">Add Classroom</button>
+          </form>
+
+          <hr class="divider" />
+          <h4>Existing Classrooms</h4>
+          <ul id="adminRoomsList" class="compact-list"></ul>
+        </div>
+
+        <div class="admin-card" id="adminClassroomsCard">
+          <div class="admin-card-header">
+            <h3>Add Timetable Slot</h3>
+          </div>
+          <form id="addTimetableForm" class="stack-form">
+            <div class="form-row-2">
+              <label>Classroom *
+                <select name="classroom_id" id="adminTtRoom" required></select>
+              </label>
+              <label>Department *
+                <select name="department_code" id="adminTtDept" required></select>
+              </label>
+            </div>
+            <div class="form-row-3">
+              <label>Day *
+                <select name="day_of_week" required>
+                  <option>Monday</option>
+                  <option>Tuesday</option>
+                  <option>Wednesday</option>
+                  <option>Thursday</option>
+                  <option>Friday</option>
+                  <option>Saturday</option>
+                </select>
+              </label>
+              <label>Start *<input type="time" name="start_time" value="09:00" required /></label>
+              <label>End *<input type="time" name="end_time" value="10:30" required /></label>
+            </div>
+            <div class="form-row-2">
+              <label>Subject Code *<input type="text" name="subject_code" placeholder="CS701" required /></label>
+              <label>Subject Name *<input type="text" name="subject_name" placeholder="Cloud Computing" required /></label>
+            </div>
+            <div class="form-row-2">
+              <label>Faculty *<input type="text" name="faculty_name" placeholder="Dr. S. Menon" required /></label>
+              <label>Semester *<input type="text" name="semester" placeholder="Sem 7" required /></label>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Timetable Entry</button>
+          </form>
+
+          <hr class="divider" />
+          <h4>Recent Timetable Slots</h4>
+          <ul id="adminTtList" class="compact-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOOKING REQUEST DIALOG -->
+  <dialog id="bookingDialog" class="modal-dialog">
+    <form id="bookingForm" method="dialog" class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3>Request Classroom Booking</h3>
+          <p class="muted" id="bookingRoomSubtitle"></p>
+        </div>
+        <button type="button" class="icon-close" data-close-dialog="bookingDialog" aria-label="Close">&times;</button>
+      </div>
+
+      <input type="hidden" id="bookingRoomId" />
+
+      <div id="bookingOverlapWarning" class="alert-yellow hidden">
+        Note: This room already has a pending request for this slot. Your request can still be submitted for administrator review.
+      </div>
+
+      <div class="form-row-3">
+        <label>Date *<input type="date" id="bookingDate" required /></label>
+        <label>Start Time *<input type="time" id="bookingStart" required /></label>
+        <label>End Time *<input type="time" id="bookingEnd" required /></label>
+      </div>
+
+      <div class="form-row-2">
+        <label>Your Name *<input type="text" id="bookingName" placeholder="e.g. Priya Nair" required /></label>
+        <label>Campus Email *<input type="email" id="bookingEmail" placeholder="priya@campus.edu" required /></label>
+      </div>
+
+      <div class="quick-group" id="bookingTitlePresets" style="margin-top: -4px;">
+        <span class="quick-label">Quick Title:</span>
+        <button type="button" class="chip-btn" data-title-preset="Club Activity">Club Activity</button>
+        <button type="button" class="chip-btn" data-title-preset="Guest Lecture">Guest Lecture</button>
+        <button type="button" class="chip-btn" data-title-preset="Technical Workshop">Workshop</button>
+        <button type="button" class="chip-btn" data-title-preset="Extra / Remedial Class">Extra Class</button>
+        <button type="button" class="chip-btn" data-title-preset="Project Review">Project Review</button>
+      </div>
+
+      <div class="form-row-2">
+        <label>Department *
+          <select id="bookingDept" required></select>
+        </label>
+        <label>Event / Activity Title *<input type="text" id="bookingTitle" placeholder="Guest Lecture / Club Meet" required /></label>
+      </div>
+
+      <label>Purpose &amp; Requirements
+        <textarea id="bookingPurpose" rows="3" placeholder="Brief description of the academic or non-academic activity..."></textarea>
+      </label>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="bookingDialog">Cancel</button>
+        <button type="submit" class="btn btn-primary">Submit Request</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ROOM DAY SCHEDULE DIALOG -->
+  <dialog id="scheduleDialog" class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3 id="scheduleRoomTitle">Room Schedule</h3>
+          <p class="muted" id="scheduleRoomSubtitle"></p>
+        </div>
+        <button type="button" class="icon-close" data-close-dialog="scheduleDialog" aria-label="Close">&times;</button>
+      </div>
+      <div id="scheduleTimeline" class="timeline-list"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="scheduleDialog">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
